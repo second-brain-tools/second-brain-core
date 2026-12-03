@@ -7,6 +7,10 @@ may change the interfaces.
 
 ## [Unreleased]
 
+### Fixed
+
+- The README's module table lists `errors`, which it had left out.
+
 ## [0.2.0] — Outside text
 
 The text cleaner the mail server kept to itself, shared, so that a calendar server can
