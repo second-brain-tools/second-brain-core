@@ -10,6 +10,8 @@ may change the interfaces.
 ### Fixed
 
 - The README's module table lists `errors`, which it had left out.
+- The error HTTP mode gives without sign-in points to the server's
+  `docs/remote-access.md`, since this library has no such page; each server has its own.
 
 ## [0.2.0] — Outside text
 

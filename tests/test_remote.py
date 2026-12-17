@@ -111,6 +111,11 @@ def test_http_without_sign_in_needs_no_auth() -> None:
         validate(SERVER, opts(), auth_configured=False)
 
 
+def test_http_without_sign_in_points_to_the_servers_docs() -> None:
+    with pytest.raises(ServeConfigError, match=r"the server's `docs/remote-access\.md`"):
+        validate(SERVER, opts(), auth_configured=False)
+
+
 def test_no_auth_on_loopback_is_allowed() -> None:
     validate(SERVER, opts(no_auth=True), auth_configured=False)
     validate(SERVER, opts(host="::1", no_auth=True), auth_configured=False)
