@@ -149,7 +149,7 @@ def validate(server: Server, options: HttpOptions, *, auth_configured: bool) -> 
         return
     if not options.no_auth:
         raise ServeConfigError(
-            "HTTP mode needs GitHub sign-in configured (docs/remote-access.md). "
+            "HTTP mode needs GitHub sign-in configured (the server's `docs/remote-access.md`). "
             "For a local test only, add --no-auth."
         )
     if not is_loopback(options.host):
