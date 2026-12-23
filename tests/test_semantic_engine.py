@@ -244,3 +244,35 @@ async def test_searches_are_capped() -> None:
     e, _, _ = engine(three(), embedder=SlowEmbedder(), auto_sync=False)
     await asyncio.gather(*(e.search("q") for _ in range(6)))
     assert peak == SEARCH_CONCURRENCY
+
+
+async def test_items_not_ready_are_counted_by_every_sync_until_they_are() -> None:
+    source = three()
+    source.items["b"].ready = False
+    e, index, _ = engine(source)
+    for _ in range(2):  # not marked, so looked at again and counted again
+        stats = await e.sync()
+        assert (stats.not_ready, stats.hidden) == (1, 0)
+    assert set(index.item_versions()) == {"a"}
+    source.items["b"].ready = True
+    stats = await e.sync()
+    assert (stats.added, stats.not_ready) == (1, 0)
+
+
+async def test_an_indexed_item_that_stops_being_ready_is_counted_and_dropped() -> None:
+    source = three()
+    e, index, _ = engine(source)
+    await e.sync()
+    source.items["a"].ready = False
+    source.items["a"].version = "2"
+    stats = await e.sync()
+    assert (stats.updated, stats.not_ready) == (0, 1)
+    assert set(index.item_versions()) == {"b"}
+
+
+async def test_an_item_hidden_between_listing_and_reading_is_counted_as_hidden() -> None:
+    source = three()
+    source.hide_on_read = {"a"}
+    e, _, _ = engine(source)
+    stats = await e.sync()
+    assert (stats.added, stats.hidden, stats.not_ready) == (1, 1, 0)

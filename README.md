@@ -6,7 +6,7 @@ and its sibling for mail. Each server talks to one store; everything they do the
 way lives here, written and tested once.
 
 > **0.x: the interfaces may still change.** Each server pins a compatible range
-> (`second-brain-core>=0.2,<0.3`), and a change that breaks one is a new minor version.
+> (`second-brain-core>=0.3,<0.4`), and a change that breaks one is a new minor version.
 
 ## What it holds
 
@@ -18,7 +18,7 @@ way lives here, written and tested once.
 | `auth` | GitHub sign-in for HTTP mode through FastMCP's OAuth proxy, limited to listed numeric GitHub ids. |
 | `audit` | One log line per tool call (tool, caller, client, outcome, duration; never arguments, results or tokens), the per-caller rate limit, and the logging set-up that keeps tokens and content out of the log. |
 | `remote` | HTTP mode's options, the start-up guardrails, the transport choice (stdio unless asked), the middleware stack, and the run calls. |
-| `health` | The `/healthz` route: two booleans, 503 when the store is down. |
+| `health` | The `/healthz` route: two booleans, any counts the server adds, 503 when the store is down. |
 | `failure` | The error a client sees: a planned failure's own sentence, or a fixed one for anything unplanned. |
 | `recent` | A short memory of what a write answered, so a repeated request writes nothing new. |
 | `annotations` | The tool annotations every server uses the same way. |

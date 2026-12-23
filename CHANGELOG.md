@@ -7,6 +7,20 @@ may change the interfaces.
 
 ## [Unreleased]
 
+## [0.3.0] — Not ready yet
+
+A server whose store holds items it can't read yet (notes that are still encrypted,
+say) can now say how many, instead of passing over them in silence.
+
+### Added
+
+- **`SyncStats` counts the items a sync got no text for, by reason**
+  (second-brain-joplin #119): `not_ready` and `hidden`, as the source answered
+  (`Skip`). Both default to 0. An item that isn't ready is looked at again by every
+  sync, so `not_ready` is how many there are now.
+- **`make_healthz(counts=…)` adds numbers to `/healthz`** beside its two booleans. They
+  never change the status; one that can't be had is null.
+
 ### Fixed
 
 - The README's module table lists `errors`, which it had left out.
@@ -108,7 +122,8 @@ With the `semantic` extra, the search engine, by meaning and by words.
   traceback and keeps the line; on stdio, `guarded` keeps such an exception from
   escaping in the first place.
 
-[Unreleased]: https://github.com/second-brain-tools/second-brain-core/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/second-brain-tools/second-brain-core/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/second-brain-tools/second-brain-core/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/second-brain-tools/second-brain-core/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/second-brain-tools/second-brain-core/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/second-brain-tools/second-brain-core/releases/tag/v0.1.0
