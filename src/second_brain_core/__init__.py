@@ -8,7 +8,7 @@ and hands that to every shared piece, so nothing in here names a product.
 
 import os
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 
 def pin_fastmcp_env() -> None:

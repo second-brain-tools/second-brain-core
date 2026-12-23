@@ -116,8 +116,11 @@ class Engine:
 
         added = 0
         updated = 0
+        skipped = {_Embedded.NOT_READY: 0, _Embedded.HIDDEN: 0}
         for item_id in plan.changed_ids:
             outcome = await self._embed_item(item_id, current[item_id])
+            if outcome in skipped:
+                skipped[outcome] += 1
             if item_id in indexed:
                 # Its text changed, or it was emptied: either way its entry did.
                 if outcome in (_Embedded.TEXT, _Embedded.EMPTY):
@@ -131,6 +134,8 @@ class Engine:
             deleted=sum(1 for item_id in plan.deleted_ids if item_id in indexed),
             total=len(current),
             model_name=model,
+            not_ready=skipped[_Embedded.NOT_READY],
+            hidden=skipped[_Embedded.HIDDEN],
         )
         return stats, set(current)
 

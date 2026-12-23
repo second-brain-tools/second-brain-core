@@ -247,10 +247,12 @@ async def test_stateless_requests_need_no_session() -> None:
 # -- /healthz -----------------------------------------------------------------
 
 
-def with_healthz(probe: Any, key: str = "store", cache_seconds: float = 0.0) -> FastMCP:
+def with_healthz(
+    probe: Any, key: str = "store", cache_seconds: float = 0.0, counts: Any = None
+) -> FastMCP:
     server = create()
     server.custom_route("/healthz", methods=["GET"])(
-        make_healthz(probe, key, cache_seconds=cache_seconds)
+        make_healthz(probe, key, cache_seconds=cache_seconds, counts=counts)
     )
     return server
 
@@ -379,3 +381,61 @@ def test_the_middleware_stack_in_order() -> None:
 def test_sign_in_without_ids_is_refused() -> None:
     with pytest.raises(ValueError, match="allowed GitHub ids"):
         build_middleware(SERVER, allowed_ids=None, rate_limit_per_minute=0, signed_in=True)
+
+
+async def test_healthz_counts_never_change_the_status() -> None:
+    async def up() -> bool:
+        return True
+
+    async def seven() -> int:
+        return 7
+
+    async def broken() -> int:
+        raise RuntimeError("can't count")
+
+    status, body = await health(up, counts={"waiting": seven, "other": broken})
+    assert (status, body) == (200, {"server": True, "store": True, "waiting": 7, "other": None})
+
+
+async def test_healthz_does_not_count_while_the_store_is_down() -> None:
+    asked: list[str] = []
+
+    async def down() -> bool:
+        return False
+
+    async def count() -> int:
+        asked.append("count")
+        return 7
+
+    status, body = await health(down, counts={"waiting": count})
+    assert (status, body) == (503, {"server": True, "store": False, "waiting": None})
+    assert asked == []
+
+
+async def test_healthz_caches_the_counts_with_the_answer() -> None:
+    asked: list[str] = []
+
+    async def up() -> bool:
+        return True
+
+    async def count() -> int:
+        asked.append("count")
+        return len(asked)
+
+    server = with_healthz(up, cache_seconds=60, counts={"waiting": count})
+    async with serving(opts(no_auth=True), server) as running:
+        async with raw_client(running) as http:
+            answers = [(await http.get("/healthz")).json()["waiting"] for _ in range(2)]
+    assert answers == [1, 1]
+
+
+@pytest.mark.parametrize("name", ["server", "store"])
+def test_healthz_a_count_cannot_replace_a_boolean(name: str) -> None:
+    async def zero() -> int:
+        return 0
+
+    async def up() -> bool:
+        return True
+
+    with pytest.raises(ValueError, match="own fields"):
+        make_healthz(up, "store", counts={name: zero})

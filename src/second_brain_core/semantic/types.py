@@ -43,13 +43,20 @@ class SyncPlan:
 
 @dataclass(frozen=True)
 class SyncStats:
-    """What a sync did. Counts are of items with text; an empty item is never counted."""
+    """What a sync did. Counts are of items with text; an empty item is never counted.
+
+    ``not_ready`` and ``hidden`` count the items the source listed but gave no text
+    for, by reason (:class:`Skip`). An item that isn't ready is looked at again by
+    every sync, so ``not_ready`` is how many there are now, not how many are new.
+    """
 
     added: int
     updated: int
     deleted: int
     total: int
     model_name: str
+    not_ready: int = 0
+    hidden: int = 0
 
 
 @dataclass(frozen=True)
