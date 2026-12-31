@@ -226,7 +226,12 @@ def test_what_a_mail_client_keeps_folded_away_or_never_draws() -> None:
     )
     assert html_to_text("<details open><summary>More</summary> shown</details>") == "More shown"
     assert html_to_text("<div hidden><details><summary>x</summary>y</details></div>z") == "z"
+    # A <details> hidden itself hides its <summary> too, closed or open.
+    assert html_to_text("<details hidden><summary>x</summary>y</details>z") == "z"
+    assert html_to_text('<details style="display:none"><summary>x</summary>y</details>z') == "z"
+    assert html_to_text("<details open hidden><summary>x</summary>y</details>z") == "z"
     assert html_to_text("<dialog>not open</dialog><dialog open>open</dialog>") == "open"
+    assert html_to_text("<dialog><summary>x</summary>y</dialog>z") == "z"
     for tag in ("video", "audio", "canvas", "noframes", "noembed", "datalist"):
         assert html_to_text(f"<{tag}>fallback</{tag}>shown") == "shown", tag
     assert html_to_text("<ruby>漢<rp>(</rp><rt>kan</rt><rp>)</rp></ruby>") == "漢kan"

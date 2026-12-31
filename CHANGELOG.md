@@ -7,6 +7,13 @@ may change the interfaces.
 
 ## [Unreleased]
 
+### Fixed
+
+- **`html_to_text` no longer shows the `<summary>` of a hidden `<details>`.** A
+  `<details>` hidden by the `hidden` attribute or its style (open or closed) let its
+  `<summary>` text through, because it was counted the same as a closed one; only a
+  closed `<details>` that nothing hides now shows its `<summary>`.
+
 ## [0.3.0] — Not ready yet
 
 A server whose store holds items it can't read yet (notes that are still encrypted,
