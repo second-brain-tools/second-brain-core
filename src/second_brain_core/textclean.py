@@ -295,8 +295,10 @@ class _TextExtractor(HTMLParser):
         super().__init__(convert_charrefs=True)
         self._out: list[str] = []
         # Open elements, innermost last: the tag, and what it adds to the count of
-        # suppressing elements around the text: 1 when it hides its content, 0, or
-        # -1 for the <summary> of a closed <details>, the one part of it that shows.
+        # suppressing elements around the text: 2 when it hides its content outright
+        # (by its kind, an attribute or its style), 1 when it is only a closed
+        # <details> or <dialog>, 0, or -1 for the <summary> of a closed <details>
+        # that nothing else hides, the one part of it that shows.
         self._open: list[tuple[str, int]] = []
         # One frame per open boundary element (and one for the document): how many
         # of each tag are open directly inside it. An end tag looks only here.
@@ -366,7 +368,7 @@ class _TextExtractor(HTMLParser):
     def _suppression(self, tag: str, attrs: list[tuple[str, str | None]]) -> int:
         """What ``tag`` adds to the count of elements hiding the text inside them."""
         if tag in _SKIPPED or _is_hidden(attrs):
-            return 1
+            return 2  # hidden whole, <summary> and all
         if tag in _CLOSED_UNLESS_OPEN and not any(name == "open" for name, _ in attrs):
             return 1
         if tag == "summary" and self._open and self._open[-1] == ("details", 1):
